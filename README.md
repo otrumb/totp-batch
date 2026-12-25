@@ -10,7 +10,8 @@ publication, tag, or release exists or is authorized.
 
 ## First use from a source checkout
 
-Install Git, Python 3.12 or newer, and [uv](https://docs.astral.sh/uv/), then run:
+Install Git, Python 3.12 or newer, and [uv](https://docs.astral.sh/uv/), then run
+these commands in PowerShell or a POSIX shell:
 
 ```console
 git clone https://github.com/otrumb/totp-batch.git
@@ -24,14 +25,23 @@ Run `uv run` commands from the checkout directory. For normal use, run
 hidden prompt. Default input is hidden; `--stdin` explicitly requires a pipe or
 redirection. Hidden input prevents echo, but the resulting code is displayed.
 
-These executable PowerShell examples use only the public RFC 6238 SHA1 test secret
+These executable shell examples use only the public RFC 6238 SHA1 test secret
 (`12345678901234567890` encoded as Base32). Never enroll this public secret in a
 real account. The first command prints one six-digit code; the second prints JSON
 for one record with every supported input field specified:
 
+PowerShell:
+
 ```powershell
 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ' | uv run totp-batch --stdin
 '{"label":"rfc-demo","secret":"GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ","algorithm":"SHA1","digits":8,"period":30}' | uv run totp-batch --stdin --json
+```
+
+POSIX shell:
+
+```sh
+printf '%s\n' 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ' | uv run totp-batch --stdin
+printf '%s\n' '{"label":"rfc-demo","secret":"GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ","algorithm":"SHA1","digits":8,"period":30}' | uv run totp-batch --stdin --json
 ```
 
 Do not replace the public secret in these shell commands with a real secret:
@@ -48,18 +58,15 @@ or the current output:
 ## Usage
 
 ```console
-totp-batch
-printf '<BASE32_SECRET>\n' | totp-batch --stdin
-printf '{"label":"synthetic-1","secret":"<BASE32_SECRET>"}\n' | totp-batch --stdin
-printf '{"label":"synthetic-1","secret":"<BASE32_SECRET>"}\n' | totp-batch --stdin --json
-python -m totp_batch --help
+uv run totp-batch
+uv run python -m totp_batch --help
 ```
 
-Examples contain placeholders, not usable credentials or generated codes. Default
-mode reads exactly one Base32 secret through a hidden prompt. `--stdin` must be
-explicit and redirected. Leading whitespace followed by `{` selects JSON Lines;
-all other input selects one Base32 line. Do not put secrets in argv, environment
-variables, paths, filenames, or URIs.
+Default mode reads exactly one Base32 secret through a hidden prompt. For redirected
+input, use `--stdin` as in the shell examples above. Leading whitespace followed
+by `{` selects JSON Lines; all other input selects one Base32 line. Omit `--json`
+for plain output. Do not put secrets in argv, environment variables, paths,
+filenames, or URIs.
 
 ## JSON Lines input
 
